@@ -1,0 +1,9 @@
+.git
+.env
+.venv
+.uv-cache
+.local
+staticfiles
+output
+**/__pycache__
+
