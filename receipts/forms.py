@@ -31,7 +31,6 @@ class ReceiptForm(forms.ModelForm):
     class Meta:
         model = Receipt
         fields = ["fn", "fd", "fp", "purchased_at", "amount"]
-        error_messages = {"amount": {"min_value": "Минимальная сумма покупки — 1 000 ₽."}}
 
     def clean_fd(self):
         return self.cleaned_data["fd"].lstrip("0") or "0"
@@ -77,4 +76,3 @@ class ReceiptForm(forms.ModelForm):
             if Receipt.objects.filter(**{key: data[key] for key in keys}).exists():
                 raise ValidationError(DUPLICATE, code="duplicate")
         return data
-

@@ -1,19 +1,49 @@
-{% load static %}<!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f6f9">
-<title>{% block title %}Чек на удачу{% endblock %}</title>
-<link rel="stylesheet" href="{% static 'receipts/site.css' %}">{% block scripts %}{% endblock %}
-</head><body>
-<a class="skip" href="#main">К содержимому</a>
-<header><div class="shell bar">
-<a class="brand" href="{% url 'register_receipt' %}"><span class="brand-icon" aria-hidden="true">₽</span>Чек на удачу</a>
-{% if user.is_authenticated %}<nav aria-label="Основная навигация">
-<a href="{% url 'register_receipt' %}" {% if request.resolver_match.url_name == 'register_receipt' %}aria-current="page"{% endif %}>Регистрация чека</a>
-<a href="{% url 'cabinet' %}" {% if request.resolver_match.url_name == 'cabinet' %}aria-current="page"{% endif %}>Личный кабинет</a>
-</nav><form action="{% url 'logout' %}" method="post">{% csrf_token %}<span class="account">{{ user.username }}</span><button class="quiet">Выйти</button></form>{% endif %}
-</div></header>
-<main class="shell" id="main">{% for message in messages %}<p class="notice success" role="status">{{ message }}</p>{% endfor %}
-{% block main %}{% endblock %}</main>
-<footer><div class="shell footer"><span>Чек на удачу</span><span>Период акции &nbsp; {{ promo_start|date:"d.m.Y" }} — {{ promo_end|date:"d.m.Y" }}</span></div></footer>
-</body></html>
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f5f6f9">
+    <title>
+      {% block title %}Чек на удачу
+      {% endblock %}
+    </title>
+    <link rel="stylesheet" href="{% static 'receipts/site.css' %}">
+    {% block scripts %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержимому</a>
+    <header>
+      <div class="shell bar">
+        <a class="brand" href="{% url 'register_receipt' %}">
+          <span class="brand-icon" aria-hidden="true">₽</span>Чек на удачу</a>
+        {% if user.is_authenticated %}
+          <nav aria-label="Основная навигация">
+            <a href="{% url 'register_receipt' %}"
+               {% if request.resolver_match.url_name == 'register_receipt' %}aria-current="page" {% endif %}>Регистрация чека</a>
+            <a href="{% url 'cabinet' %}"
+               {% if request.resolver_match.url_name == 'cabinet' %}aria-current="page" {% endif %}>Личный кабинет</a>
+          </nav>
+          <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <span class="account">{{ user.username }}</span>
+            <button class="quiet">Выйти</button>
+          </form>
+        {% endif %}
+      </div>
+    </header>
+    <main class="shell" id="main">
+      {% for message in messages %}
+        <p class="notice success" role="status">{{ message }}</p>
+      {% endfor %}
+      {% block main %}{% endblock %}
+    </main>
+    <footer>
+      <div class="shell footer">
+        <span>Чек на удачу</span>
+        <span>Период акции &nbsp; {{ promo_start|date:"d.m.Y" }} — {{ promo_end|date:"d.m.Y" }}</span>
+      </div>
+    </footer>
+  </body>
+</html>

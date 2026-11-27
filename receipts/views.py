@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db import IntegrityError, connection, transaction
 from django.db.models import Q
@@ -46,7 +47,6 @@ def register_receipt(request):
     if not request.user.is_authenticated:
         if ajax:
             return JsonResponse({"message": "Войдите в аккаунт и повторите отправку."}, status=401)
-        from django.contrib.auth.views import redirect_to_login
         return redirect_to_login(request.path)
     form = ReceiptForm(request.POST if request.method == "POST" else None, request.FILES or None)
     if request.method == "POST":
@@ -108,4 +108,3 @@ def receipt_photo(request, pk):
     rows = Receipt.objects.all() if request.user.is_staff else Receipt.objects.filter(owner=request.user)
     receipt = get_object_or_404(rows.only("photo"), pk=pk, photo__isnull=False)
     return HttpResponse(bytes(receipt.photo), content_type="image/jpeg")
-

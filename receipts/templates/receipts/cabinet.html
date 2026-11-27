@@ -1,13 +1,89 @@
-{% extends "receipts/base.html" %}{% load static %}
-{% block title %}Личный кабинет · Чек на удачу{% endblock %}
-{% block scripts %}<script defer src="{% static 'receipts/cabinet.js' %}"></script>{% endblock %}
+{% extends "receipts/base.html" %}
+{% load static %}
+{% block title %}Личный кабинет · Чек на удачу
+{% endblock %}
+{% block scripts %}
+  <script defer src="{% static 'receipts/cabinet.js' %}"></script>
+{% endblock %}
 {% block main %}
-<section class="panel" id="history" data-count="{{ page.paginator.count|stringformat:'d' }}" data-api="{% url 'api_receipts' %}" data-page="{{ page.number|stringformat:'d' }}">
-<div class="list-title"><h1>История чеков</h1><span class="count">{{ page.paginator.count }}</span>{% include "receipts/aside.html" %}</div>
-{% if page.object_list %}<table><thead><tr><th>Чек</th><th>Статус</th><th>Сумма</th><th>Дата и время покупки</th><th>Причина отказа</th></tr></thead><tbody>
-{% for item in page %}<tr data-id="{{ item.pk|stringformat:'d' }}"><td data-label="Чек"><div class="receipt-cell">{% if item.has_photo %}<a class="thumb" href="{% url 'receipt_photo' item.pk %}" aria-label="Открыть фото чека {{ item.pk }}"><img src="{% url 'receipt_photo' item.pk %}" loading="lazy" alt=""></a>{% else %}<span class="mini-receipt" aria-hidden="true">≡</span>{% endif %}<strong>№ {{ item.pk }}</strong></div></td><td data-label="Статус"><span class="pill {{ item.status }}">{{ item.get_status_display }}</span></td><td data-label="Сумма">{{ item.amount|floatformat:"2g" }} ₽</td><td data-label="Дата покупки"><strong>{{ item.purchased_at|date:"d.m.Y" }}</strong> <small>{{ item.purchased_at|date:"H:i" }}</small></td><td data-label="Причина отказа" class="reason">{{ item.rejection_reason|default:"—" }}</td></tr>{% endfor %}
-</tbody></table>{% else %}<div class="empty"><div class="empty-art" aria-hidden="true"><span>?</span><b>≡</b><i>?</i></div><h2>Здесь будет история ваших чеков</h2><p>Зарегистрируйте первый чек, чтобы следить за его проверкой здесь.</p><a class="primary" href="{% url 'register_receipt' %}">Зарегистрировать чек</a></div>{% endif %}
-{% if page.has_other_pages %}<nav class="pagination" aria-label="Страницы">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Назад</a>{% endif %}<span>{{ page.number }} из {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Далее →</a>{% endif %}</nav>{% endif %}
-{% if page.object_list %}<div class="list-bottom"><a class="primary" href="{% url 'register_receipt' %}">Зарегистрировать чек</a></div>{% endif %}
-<p id="sync" role="status" class="sync"></p>
-</section>{% endblock %}
+  <section class="panel"
+           id="history"
+           data-count="{{ page.paginator.count|stringformat:'d' }}"
+           data-api="{% url 'api_receipts' %}"
+           data-page="{{ page.number|stringformat:'d' }}">
+    <div class="list-title">
+      <h1>История чеков</h1>
+      <span class="count">{{ page.paginator.count }}</span>
+      {% include "receipts/aside.html" %}
+    </div>
+    {% if page.object_list %}
+      <table>
+        <thead>
+          <tr>
+            <th>Чек</th>
+            <th>Статус</th>
+            <th>Сумма</th>
+            <th>Дата и время покупки</th>
+            <th>Причина отказа</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in page %}
+            <tr data-id="{{ item.pk|stringformat:'d' }}">
+              <td data-label="Чек">
+                <div class="receipt-cell">
+                  {% if item.has_photo %}
+                    <a class="thumb"
+                       href="{% url 'receipt_photo' item.pk %}"
+                       aria-label="Открыть фото чека {{ item.pk }}">
+                      <img src="{% url 'receipt_photo' item.pk %}" loading="lazy" alt="">
+                    </a>
+                  {% else %}
+                    <span class="mini-receipt" aria-hidden="true">≡</span>
+                  {% endif %}
+                  <strong>№ {{ item.pk }}</strong>
+                </div>
+              </td>
+              <td data-label="Статус">
+                <span class="pill {{ item.status }}">{{ item.get_status_display }}</span>
+              </td>
+              <td data-label="Сумма">{{ item.amount|floatformat:"2g" }} ₽</td>
+              <td data-label="Дата покупки">
+                <strong>{{ item.purchased_at|date:"d.m.Y" }}</strong> <small>{{ item.purchased_at|date:"H:i" }}</small>
+              </td>
+              <td data-label="Причина отказа" class="reason">{{ item.rejection_reason|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty">
+        <div class="empty-art" aria-hidden="true">
+          <span>?</span>
+          <b>≡</b>
+          <i>?</i>
+        </div>
+        <h2>Здесь будет история ваших чеков</h2>
+        <p>Зарегистрируйте первый чек, чтобы следить за его проверкой здесь.</p>
+        <a class="primary" href="{% url 'register_receipt' %}">Зарегистрировать чек</a>
+      </div>
+    {% endif %}
+    {% if page.has_other_pages %}
+      <nav class="pagination" aria-label="Страницы">
+        {% if page.has_previous %}
+          <a href="?page={{ page.previous_page_number }}">← Назад</a>
+        {% endif %}
+        <span>{{ page.number }} из {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}
+          <a href="?page={{ page.next_page_number }}">Далее →</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+    {% if page.object_list %}
+      <div class="list-bottom">
+        <a class="primary" href="{% url 'register_receipt' %}">Зарегистрировать чек</a>
+      </div>
+    {% endif %}
+    <p id="sync" role="status" class="sync"></p>
+  </section>
+{% endblock %}
