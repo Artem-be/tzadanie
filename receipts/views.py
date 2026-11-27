@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.core.paginator import Paginator
 from django.db import IntegrityError, connection, transaction
+from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -72,7 +73,7 @@ def register_receipt(request):
 
 
 def personal_page(request):
-    receipts = Receipt.objects.filter(owner=request.user).defer("photo")
+    receipts = Receipt.objects.filter(owner=request.user).defer("photo").annotate(has_photo=Q(photo__isnull=False))
     return Paginator(receipts, 10).get_page(request.GET.get("page", 1))
 
 

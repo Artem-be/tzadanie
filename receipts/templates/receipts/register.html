@@ -1,0 +1,36 @@
+{% extends "receipts/base.html" %}{% load static %}
+{% block title %}Регистрация чека · Чек на удачу{% endblock %}
+{% block scripts %}<script defer src="{% static 'receipts/register.js' %}"></script>{% endblock %}
+{% block main %}
+<section class="form-card"><a class="close" href="{% url 'cabinet' %}" aria-label="Перейти в личный кабинет">×</a>
+<h1>Регистрация чека</h1><p class="intro">Введите данные с кассового чека на сумму от 1 000 ₽.</p>
+<form id="receipt-form" method="post" enctype="multipart/form-data" data-start="{{ promo_start|date:'Y-m-d' }}" data-end="{{ promo_end|date:'Y-m-d' }}">
+{% csrf_token %}
+<details class="qr" id="qr-box" hidden><summary>Заполнить из QR-кода</summary>
+<label for="qr-line">Строка из QR-кода</label><textarea id="qr-line" rows="2" placeholder="t=…&amp;s=…&amp;fn=…&amp;i=…&amp;fp=…"></textarea>
+<button type="button" id="qr-apply" class="secondary">Заполнить поля</button><p id="qr-result" role="status"></p></details>
+
+<div class="grid">
+<div class="field"><label for="id_purchased_at">Дата и время покупки</label>
+<input id="id_purchased_at" name="purchased_at" type="datetime-local" required min="{{ promo_start|date:'Y-m-d' }}T00:00" max="{{ promo_end|date:'Y-m-d' }}T23:59" value="{{ form.purchased_at.value|default_if_none:'' }}" aria-describedby="zone error-purchased_at">
+<small id="zone">{{ promo_zone }}</small><p class="error" id="error-purchased_at">{{ form.purchased_at.errors|join:" " }}</p></div>
+<div class="field full"><label for="id_fn">ФН <small>Фискальный накопитель</small></label>
+<input id="id_fn" name="fn" inputmode="numeric" required maxlength="16" pattern="[0-9]{16}" placeholder="16 цифр" value="{{ form.fn.value|default_if_none:'' }}" aria-describedby="error-fn">
+<p class="error" id="error-fn">{{ form.fn.errors|join:" " }}</p></div>
+<div class="field"><label for="id_fd">ФД <small>Фискальный документ</small></label>
+<input id="id_fd" name="fd" inputmode="numeric" required maxlength="10" pattern="[0-9]{1,10}" placeholder="До 10 цифр" value="{{ form.fd.value|default_if_none:'' }}" aria-describedby="error-fd">
+<p class="error" id="error-fd">{{ form.fd.errors|join:" " }}</p></div>
+<div class="field"><label for="id_fp">ФП <small>Фискальный признак</small></label>
+<input id="id_fp" name="fp" inputmode="numeric" required maxlength="10" pattern="[0-9]{1,10}" placeholder="До 10 цифр" value="{{ form.fp.value|default_if_none:'' }}" aria-describedby="error-fp">
+<p class="error" id="error-fp">{{ form.fp.errors|join:" " }}</p></div>
+
+<div class="field"><label for="id_amount">Сумма покупки, ₽</label><input id="id_amount" name="amount" required inputmode="decimal" placeholder="1 000,00" value="{{ form.amount.value|default_if_none:'' }}" aria-describedby="error-amount"><p class="error" id="error-amount">{{ form.amount.errors|join:" " }}</p></div>
+<details class="upload full"><summary>Приложить фото чека</summary><div class="field"><label for="id_photo_upload">Фото чека <small>Необязательно</small></label>
+<input id="id_photo_upload" name="photo_upload" type="file" accept="image/jpeg,image/png" aria-describedby="photo-help error-photo_upload">
+<small id="photo-help">JPEG или PNG, до 5 МБ и 20 мегапикселей</small><p class="error" id="error-photo_upload">{{ form.photo_upload.errors|join:" " }}</p></div></details>
+</div>
+<div id="feedback" role="status" aria-live="polite" class="notice{% if form.non_field_errors %} failure{% endif %}">{{ form.non_field_errors|join:" " }}</div>
+<button class="primary" type="submit">Зарегистрировать чек</button>
+<a id="after-submit" href="{% url 'cabinet' %}" hidden>В личный кабинет →</a>
+</form></section>
+<dialog id="success-dialog" aria-labelledby="success-title"><div class="success-icon" aria-hidden="true">✓</div><h2 id="success-title">Ваш чек загружен</h2><p id="success-message"></p><p>Следите за статусом в личном кабинете.</p><a class="primary" href="{% url 'cabinet' %}">В личный кабинет</a><button type="button" class="text-button" id="another">Загрузить ещё чек</button></dialog>{% endblock %}

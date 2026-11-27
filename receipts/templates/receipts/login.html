@@ -1,0 +1,6 @@
+{% extends "receipts/base.html" %}
+{% block title %}Вход · Чек на удачу{% endblock %}
+{% block main %}<div class="layout auth"><section><h1>Вход</h1><p class="intro">Войдите, чтобы зарегистрировать чек и узнать результат проверки.</p>
+<form method="post" class="panel auth-form">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}">
+<button class="primary">Войти</button><a href="{% url 'signup' %}">Создать аккаунт</a></form></section>{% include "receipts/aside.html" %}</div>{% endblock %}
+

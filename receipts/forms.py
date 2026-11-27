@@ -1,4 +1,5 @@
 import io
+import re
 from datetime import datetime
 
 from django import forms
@@ -12,7 +13,18 @@ PHOTO_LIMIT = 5 * 1024 * 1024
 DUPLICATE = "Такой чек уже зарегистрирован. Проверьте ФН, ФД и ФП."
 
 
+class ReceiptAmountField(forms.DecimalField):
+    def to_python(self, value):
+        if value:
+            value = str(value).strip().replace(",", ".")
+            if not re.fullmatch(r"[0-9]{1,10}(\.[0-9]{1,2})?", value):
+                raise ValidationError("Введите сумму цифрами, не более двух знаков после запятой.")
+        return super().to_python(value)
+
+
 class ReceiptForm(forms.ModelForm):
+    amount = ReceiptAmountField(label="Сумма покупки", min_value=1000, max_digits=12, decimal_places=2,
+                                error_messages={"min_value": "Минимальная сумма покупки — 1 000 ₽."})
     purchased_at = forms.CharField(label="Дата и время покупки", max_length=16)
     photo_upload = forms.FileField(label="Фото чека", required=False)
 

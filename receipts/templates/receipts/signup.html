@@ -1,0 +1,5 @@
+{% extends "receipts/base.html" %}
+{% block title %}Регистрация · Чек на удачу{% endblock %}
+{% block main %}<div class="layout auth"><section><h1>Создать аккаунт</h1><p class="intro">С одного аккаунта можно зарегистрировать несколько чеков.</p>
+<form method="post" class="panel auth-form">{% csrf_token %}{{ form.as_p }}<button class="primary">Создать аккаунт</button><a href="{% url 'login' %}">Уже есть аккаунт</a></form></section>{% include "receipts/aside.html" %}</div>{% endblock %}
+
