@@ -87,7 +87,8 @@ docker compose exec web python manage.py test
 Для браузерной проверки используйте Python 3.13 и отдельную виртуальную среду. В терминале с активированным окружением выполните:
 
 ```sh
-python -m pip install -r requirements.txt -r requirements-browser.txt
+python -m pip install --require-hashes -r requirements.txt
+python -m pip install -r requirements-browser.txt
 python -m playwright install chromium
 python manage.py collectstatic --noinput
 python manage.py test browser_checks
